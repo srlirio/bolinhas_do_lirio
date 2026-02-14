@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  nome        String
+  email       String   @unique
+  senha_hash  String
+  criado_em   DateTime @default(now())
+}
+
+model Estoque {
+  id             String   @id @default(cuid())
+  tipo           String   // QUEIJO, CARNE, FRANGO, KIBE
+  quantidade     Int      // Unidades no pacote
+  valor_pago     Float    // Valor total do pacote
+  custo_unitario Float    // Calculado: valor_pago / quantidade
+  data_compra    DateTime @default(now())
+}
+
+model Venda {
+  id              String   @id @default(cuid())
+  tipo            String   // QUEIJO, CARNE, FRANGO, KIBE, MISTO
+  quantidade      Int
+  composicao      String?  // JSON string com o detalhamento dos sabores se tipo for MISTO
+  valor_total     Float
+  forma_pagamento String   // PIX, DINHEIRO, CARTAO
+  cliente         String?  // Nome do cliente
+  data_venda      DateTime @default(now())
+}
+
+model Despesa {
+  id        String   @id @default(cuid())
+  descricao String
+  valor     Float
+  data      DateTime @default(now())
+  categoria String   // OLEO, EMBALAGEM, GAS, ENTREGA, OUTROS
+}
+
+model Pedido {
+  id              String   @id @default(cuid())
+  cliente         String
+  endereco        String
+  telefone        String
+  tipo            String   // QUEIJO, CARNE, FRANGO, KIBE, MISTO
+  quantidade      Int
+  composicao      String?  // JSON string com o detalhamento dos sabores se tipo for MISTO
+  valor_total     Float
+  forma_pagamento String
+  status          String   @default("PENDENTE") // PENDENTE, EM_PREPARO, ENTREGUE, CANCELADO
+  data_pedido     DateTime @default(now())
+}
+
+model Media {
+  id          String   @id @default(cuid())
+  url         String
+  tipo        String   // FOTO, VIDEO
+  ordem       Int      @default(0)
+  isDestaque  Boolean  @default(false)
+  criado_em   DateTime @default(now())
+}
